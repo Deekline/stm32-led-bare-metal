@@ -1,8 +1,18 @@
-add_executable(firmware.elf main.c syscalls.c)
+add_executable(firmware.elf main.c startup.c)
 target_compile_options(firmware.elf PRIVATE -O0 -g)
+
+# We provide our own entry path (startup.c's Reset_Handler calls main()
+# directly), so we don't need the C library's default startup sequence -
+# which is also what made the earlier _exit stub unnecessary: nothing
+# reaches that code anymore.
+target_link_options(firmware.elf PRIVATE
+    -T${CMAKE_CURRENT_SOURCE_DIR}/../cmake/stm32f446re.ld
+    -nostartfiles
+)
 
 add_custom_command(TARGET firmware.elf POST_BUILD
     COMMAND ${CMAKE_SIZE} firmware.elf
     COMMAND ${CMAKE_OBJCOPY} -O ihex firmware.elf firmware.hex
-    COMMENT "Size report + .hex for flashing"
+    COMMAND ${CMAKE_OBJCOPY} -O binary firmware.elf firmware.bin
+    COMMENT "Size report + .hex/.bin for flashing"
 )

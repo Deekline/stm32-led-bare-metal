@@ -1,0 +1,12 @@
+{
+    "configurations": [
+        {
+            "name": "ARM",
+            "includePath": ["${workspaceFolder}/src"],
+            "compilerPath": "/usr/bin/arm-none-eabi-gcc",
+            "cStandard": "c17",
+            "intelliSenseMode": "gcc-arm"
+        }
+    ],
+    "version": 4
+}
