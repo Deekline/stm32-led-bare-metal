@@ -20,35 +20,41 @@ void delay (uint32_t count) {
     }
 }
 
+void mask_register(volatile uint32_t *reg, uint32_t value, uint32_t position) {
+    *reg &= ~(value << position);
+}
+
+void change_register_value(volatile uint32_t *reg, uint32_t value, uint32_t position) {
+    *reg |= (value << position);
+}
+
 void enable_gpio(void) {
-    RCC_AHB1ENR |= (1 << 0);
+    change_register_value(&RCC_AHB1ENR, 1, 0);
 }
 
 void enable_pll(void) {
-    RCC_CR &= ~(0x01 << PLLON_BIT);
-    RCC_CR |= (0b01 << PLLON_BIT);
+    mask_register(&RCC_CR, 0b01, PLLON_BIT);
+    change_register_value(&RCC_CR, 0b01, PLLON_BIT);
 }
 
 void setup_pll(void) {
-    // PREPARE
-    RCC_PLLCFGR &= ~(0b111111 << PLLM); 
-    RCC_PLLCFGR &= ~(0b111111111 << PLLN); 
-    RCC_PLLCFGR &= ~(0b11 << PLLP); 
+    mask_register(&RCC_PLLCFGR, 0b111111, PLLM);
+    mask_register(&RCC_PLLCFGR, 0b111111111, PLLN);
+    mask_register(&RCC_PLLCFGR, 0b11, PLLP);
 
-    // SET
-    RCC_PLLCFGR |= (0b1000 << PLLM); 
-    RCC_PLLCFGR |= (0b1011010 << PLLN); 
-    RCC_PLLCFGR |= (0b01 << PLLP); 
+    change_register_value(&RCC_PLLCFGR, 0b1000, PLLM);
+    change_register_value(&RCC_PLLCFGR, 0b1011010, PLLN);
+    change_register_value(&RCC_PLLCFGR, 0b01, PLLP);
 }
 
 void select_pll(void) {
-    RCC_CFGR &= ~(0b11 << 0);
-    RCC_CFGR |= (0b10 << 0);
+    mask_register(&RCC_CFGR, 0b11, 0);
+    change_register_value(&RCC_CFGR, 0b10, 0);
 }
 
 void setup_gpio(void) {
-    GPIOA_MODER &= ~(0b11 << (LED_PIN * 2));
-    GPIOA_MODER |= (0b01 << (LED_PIN * 2));
+    mask_register(&GPIOA_MODER, 0b11, (LED_PIN *2));
+    change_register_value(&GPIOA_MODER, 0b01, (LED_PIN * 2));
 }
 
 void is_rcc_ready(void){
