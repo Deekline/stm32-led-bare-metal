@@ -1,4 +1,4 @@
-add_executable(firmware.elf main.c startup.c clock/clock.c gpio/gpio.c util/register_utils.c)
+add_executable(firmware.elf main.c startup.c clock/clock.c gpio/gpio.c util/register_utils.c timer/timer.c)
 target_compile_options(firmware.elf PRIVATE -O0 -g)
 
 # We provide our own entry path (startup.c's Reset_Handler calls main()
