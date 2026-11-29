@@ -6,14 +6,8 @@
 #define FLASH_ACR (* (volatile uint32_t *)0x40023C00)
 
 #define LED_PIN 5
-#define PSC 44999
-#define ARR 499
-
-
-void delay (uint32_t count) {
-    for (volatile uint32_t i = 0; i < count; i++) {
-    }
-}
+#define PSC 44
+#define ARR 999
 
 
 void is_flash_acr_ready(void) {
@@ -28,15 +22,25 @@ int main(void) {
     setup_pll(0b1000, 0b1011010, 0b01); // PLLM=8, PLLN=90, PLLP encoding=01 (=4) -> 45MHz
 
     enable_gpio();
-    setup_gpio(LED_PIN);
+    setup_gpio_mode(LED_PIN, 0b10);  // alternate function
+    setup_gpio_af(LED_PIN, 1);        // AF1 -> TIM2_CH1
 
     setup_timer(PSC, ARR);
 
+    volatile uint32_t tick = 0; 
+    int32_t direction = 1;
+
     while(1) {
         if(tim2_tick) {
-            uint32_t mask = 0b01 << LED_PIN;
-            GPIOA_ODR ^= mask;
             tim2_tick = 0;
+            tick += direction;
+            set_duty_cycle(tick);
+            if(tick >= 999) {
+                direction = -1;
+            }
+            if(tick == 0) {
+                direction = 1;
+            }
         }
     }
 
