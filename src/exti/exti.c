@@ -18,6 +18,7 @@
 #define NVIC_EXTI0 6
 
 volatile uint8_t sensor_tick = 0;
+volatile uint32_t sensor_count = 0; // debug: counts every falling edge, watch it in the debugger
 
 static void enable_gpiob_clock() {
   change_register_value(&RCC_AHB1ENR,  1,GPIOBEN_BIT);
@@ -48,6 +49,7 @@ static void setup_nvic(void) {
 
 void EXTI0_IRQHandler(void) {
   EXTI_PR = 1;
+  sensor_count++;
   sensor_tick = 1;
 }
 

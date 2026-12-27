@@ -37,12 +37,17 @@ int main(void) {
 
     volatile uint32_t tick = 0;
     int32_t direction = 1;
+    uint32_t since_last = 0;
 
     while(1) {
         if(tim2_tick) {
+            since_last += 1;
             if (sensor_tick) {
               sensor_tick = 0; tick = 0; direction = 1;
-              flip_register_value(&GPIOA_ODR, 1, RELAY_PIN);
+              if(since_last >= 200) {
+                flip_register_value(&GPIOA_ODR, 1, RELAY_PIN);
+                since_last = 0;
+              }
             }
             tim2_tick = 0;
             tick += direction;
