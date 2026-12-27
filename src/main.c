@@ -2,6 +2,7 @@
 #include "clock/clock.h"
 #include "gpio/gpio.h"
 #include "timer/timer.h"
+#include "exti/exti.h"
 #define GPIOA_ODR (* (volatile uint32_t *)0x40020014)
 #define FLASH_ACR (* (volatile uint32_t *)0x40023C00)
 
@@ -26,12 +27,14 @@ int main(void) {
     setup_gpio_af(LED_PIN, 1);        // AF1 -> TIM2_CH1
 
     setup_timer(PSC, ARR);
+    setup_exti0();
 
-    volatile uint32_t tick = 0; 
+    volatile uint32_t tick = 0;
     int32_t direction = 1;
 
     while(1) {
         if(tim2_tick) {
+          if (sensor_tick) { sensor_tick = 0; tick = 0; direction = 1; }
             tim2_tick = 0;
             tick += direction;
             set_duty_cycle(tick);

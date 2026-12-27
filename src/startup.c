@@ -15,6 +15,7 @@ extern uint32_t _sbss, _ebss;
 void Reset_Handler(void);
 void Default_Handler(void);
 void TIM2_IRQHandler(void);
+void EXTI0_IRQHandler(void);
 int main(void);
 
 /* Only the entries we might actually hit are filled in; everything else
@@ -45,7 +46,7 @@ void (*const vector_table[])(void) = {
     Default_Handler,          /* 19: RTC_WKUP (IRQ3) */
     Default_Handler,          /* 20: FLASH (IRQ4) */
     Default_Handler,          /* 21: RCC (IRQ5) */
-    Default_Handler,          /* 22: EXTI0 (IRQ6) */
+    EXTI0_IRQHandler,          /* 22: EXTI0 (IRQ6) */
     Default_Handler,          /* 23: EXTI1 (IRQ7) */
     Default_Handler,          /* 24: EXTI2 (IRQ8) */
     Default_Handler,          /* 25: EXTI3 (IRQ9) */
