@@ -1,5 +1,6 @@
 #include "clock.h"
 #include "../util/register_utils.h"
+#include "rcc.h"
 
 #define PLLM 0 // [5,0]
 #define PLLN 6 // [14,6]
@@ -7,9 +8,6 @@
 #define PLLON_BIT 24
 #define PLLREADY_BIT 25
 
-#define RCC_CR (*(volatile uint32_t *) 0x40023800)
-#define RCC_PLLCFGR (* (volatile uint32_t *)0x40023804)
-#define RCC_CFGR (*(volatile uint32_t *) 0x40023808)
 
 void config_pll(uint32_t pllm_value, uint32_t plln_value, uint32_t pllp_value) {
     mask_register(&RCC_PLLCFGR, 0b111111, PLLM);

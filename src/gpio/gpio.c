@@ -1,7 +1,7 @@
 #include "gpio.h"
 #include "../util/register_utils.h"
+#include "rcc.h"
 
-#define RCC_AHB1ENR (*(volatile uint32_t *)0x40023830)
 #define GPIOA_MODER (*(volatile uint32_t *)0x40020000)
 #define GPIOA_AFRL (*(volatile uint32_t *)0x40020020)
 #define GPIOA_AFRH (*(volatile uint32_t *)0x40020024)

@@ -2,7 +2,7 @@
     "configurations": [
         {
             "name": "ARM",
-            "includePath": ["${workspaceFolder}/src"],
+            "includePath": ["${workspaceFolder}/src", "${workspaceFolder}/include"],
             "compilerPath": "/usr/bin/arm-none-eabi-gcc",
             "cStandard": "c17",
             "intelliSenseMode": "gcc-arm"

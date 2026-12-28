@@ -1,6 +1,6 @@
 #include "../util/register_utils.h"
-#define NVIC_ISER0 (* (volatile uint32_t *)0xE000E100)
-#define RCC_APB1ENR (* (volatile uint32_t *)0x40023840)
+#include "rcc.h"
+#include "nvic.h"
 #define TIM2_CR1 (* (volatile uint32_t *)0x40000000)
 #define TIM2_CCR1 (* (volatile uint32_t *)0x40000034)
 #define TIM2_DIER (* (volatile uint32_t *)0x4000000C)

@@ -1,15 +1,14 @@
 #include "exti.h"
 #include "../util/register_utils.h"
+#include "rcc.h"
+#include "nvic.h"
 #include <stdint.h>
 
-#define RCC_AHB1ENR (*(volatile uint32_t *)0x40023830)
 #define GPIOB_MODER (* (volatile uint32_t *) 0x40020400)
-#define RCC_APB2ENR (* (volatile uint32_t *) 0x40023844)
 #define SYSCFG_EXTICR1 (* (volatile uint32_t *) 0x40013808)
 #define EXTI_FTSR (* (volatile uint32_t *) 0x40013C0C)
 #define EXTI_IMR (* (volatile uint32_t *) 0x40013C00)
 #define EXTI_PR (* (volatile uint32_t *) 0x40013C14)
-#define NVIC_ISER0 (* (volatile uint32_t *) 0xE000E100)
 
 #define GPIOBEN_BIT 1
 #define SYSCFG_BIT 14
@@ -18,7 +17,6 @@
 #define NVIC_EXTI0 6
 
 volatile uint8_t sensor_tick = 0;
-volatile uint32_t sensor_count = 0; // debug: counts every falling edge, watch it in the debugger
 
 static void enable_gpiob_clock() {
   change_register_value(&RCC_AHB1ENR,  1,GPIOBEN_BIT);
@@ -49,7 +47,6 @@ static void setup_nvic(void) {
 
 void EXTI0_IRQHandler(void) {
   EXTI_PR = 1;
-  sensor_count++;
   sensor_tick = 1;
 }
 

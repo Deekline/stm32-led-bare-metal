@@ -1,5 +1,6 @@
 add_executable(firmware.elf main.c startup.c clock/clock.c gpio/gpio.c util/register_utils.c timer/timer.c exti/exti.c debounce/debounce.c relay/relay.c)
 target_compile_options(firmware.elf PRIVATE -O0 -g)
+target_include_directories(firmware.elf PRIVATE ${PROJECT_SOURCE_DIR}/include)
 
 # We provide our own entry path (startup.c's Reset_Handler calls main()
 # directly), so we don't need the C library's default startup sequence -
