@@ -6,3 +6,9 @@ build-*/
 *.bin
 *.map
 compile_commands.json
+
+# KiCad local/lock files
+*.lck
+*.kicad_prl
+*-backups/
+fp-info-cache
