@@ -3,8 +3,9 @@
 #include "gpio/gpio.h"
 #include "timer/timer.h"
 #include "exti/exti.h"
+#include "debounce/debounce.h"
+#include "relay/relay.h"
 #include "util/register_utils.h"
-#define GPIOA_ODR (* (volatile uint32_t *)0x40020014)
 #define GPIOB_IDR (* (volatile uint32_t *) 0x40020410)
 #define FLASH_ACR (* (volatile uint32_t *)0x40023C00)
 
@@ -27,12 +28,8 @@ int main(void) {
     setup_pll(0b1000, 0b1011010, 0b01); // PLLM=8, PLLN=90, PLLP encoding=01 (=4) -> 45MHz
 
     enable_gpio();
-    // change RELAY_PIN ODR to 1 (relay off)
-    change_register_value(&GPIOA_ODR,  0b01, RELAY_PIN1);
-    change_register_value(&GPIOA_ODR,  0b01, RELAY_PIN2);
-
-    setup_gpio_mode(RELAY_PIN1, 0b01);  // output
-    setup_gpio_mode(RELAY_PIN2, 0b01);  // output
+    relay_init(RELAY_PIN1);
+    relay_init(RELAY_PIN2);
 
     setup_gpio_mode(LED_PIN, 0b10);  // alternate function
     setup_gpio_af(LED_PIN, 1);        // AF1 -> TIM2_CH1
@@ -42,10 +39,9 @@ int main(void) {
 
     volatile uint32_t tick = 0;
     uint32_t sample_tick = 0;
-    uint32_t stable_count = 0;
     int32_t direction = 1;
     uint32_t since_last = 0;
-    uint32_t last_reading = (GPIOB_IDR >> 0) & 1;
+    struct Debounce d = {.last_reading = (GPIOB_IDR >> 0) & 1, .stable_count = 0};
 
     while(1) {
         if(tim2_tick) {
@@ -54,22 +50,15 @@ int main(void) {
             if (sensor_tick) {
               sensor_tick = 0; tick = 0; direction = 1;
               if(since_last >= 200) {
-                flip_register_value(&GPIOA_ODR, 1, RELAY_PIN1);
+                relay_toggle(RELAY_PIN1);
                 since_last = 0;
               }
             }
             if(sample_tick >= 10) {
               uint32_t new_reading = (GPIOB_IDR >> 0) & 1;
-              if(new_reading == last_reading) {
-                stable_count += 1;
-              }
-              if(new_reading != last_reading) {
-                stable_count = 0;
-                last_reading = new_reading;
-              }
-              if(stable_count == 5) {
-                mask_register(&GPIOA_ODR, 1, RELAY_PIN2);
-                change_register_value(&GPIOA_ODR, last_reading, RELAY_PIN2);
+
+              if(debounce(&d, new_reading)) {
+                relay_set(RELAY_PIN2, d.last_reading == 0);  // sensor LOW = something detected
               }
               sample_tick = 0;
             }
