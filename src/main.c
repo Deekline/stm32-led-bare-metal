@@ -5,13 +5,14 @@
 #include "exti/exti.h"
 #include "debounce/debounce.h"
 #include "relay/relay.h"
-#include "util/register_utils.h"
+#include "adc/adc.h"
 #define GPIOB_IDR (* (volatile uint32_t *) 0x40020410)
 #define FLASH_ACR (* (volatile uint32_t *)0x40023C00)
 
 #define LED_PIN 5
 #define RELAY_PIN1 8
 #define RELAY_PIN2 9
+#define POTENTIOMETER_PIN 0
 #define PSC 44
 #define ARR 999
 
@@ -20,6 +21,8 @@ static uint32_t fade_level = 0;      // current PWM duty cycle, 0..999
 static int32_t fade_direction = 1;
 static uint32_t since_last = 0;      // ms since relay 1 last toggled
 static uint32_t sample_tick = 0;     // ms since relay 2 last sampled PB0
+static uint32_t pot_tick = 0;
+static uint16_t pot_value = 0; // for potentiometer debug
 static struct Debounce d;
 
 void is_flash_acr_ready(void) {
@@ -62,6 +65,14 @@ static void relay2_sample(void) {
     }
 }
 
+static void read_potentiometer() {
+  pot_tick += 1;
+  if(pot_tick >= 100) {
+    pot_tick = 0;
+    pot_value = read_adc();
+  }
+}
+
 
 int main(void) {
     FLASH_ACR = 1;
@@ -79,6 +90,8 @@ int main(void) {
     setup_timer(PSC, ARR);
     setup_exti0();
 
+    adc_init(POTENTIOMETER_PIN);
+
     d.last_reading = (GPIOB_IDR >> 0) & 1;
     d.stable_count = 0;
 
@@ -88,6 +101,7 @@ int main(void) {
             fade_step();
             relay1_on_sensor_event();
             relay2_sample();
+            read_potentiometer();
         }
     }
 

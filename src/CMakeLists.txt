@@ -1,4 +1,4 @@
-add_executable(firmware.elf main.c startup.c clock/clock.c gpio/gpio.c util/register_utils.c timer/timer.c exti/exti.c debounce/debounce.c relay/relay.c)
+add_executable(firmware.elf main.c startup.c clock/clock.c gpio/gpio.c util/register_utils.c timer/timer.c exti/exti.c debounce/debounce.c relay/relay.c adc/adc.c)
 target_compile_options(firmware.elf PRIVATE -O0 -g)
 target_include_directories(firmware.elf PRIVATE ${PROJECT_SOURCE_DIR}/include)
 
