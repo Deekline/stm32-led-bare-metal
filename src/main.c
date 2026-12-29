@@ -6,6 +6,7 @@
 #include "debounce/debounce.h"
 #include "relay/relay.h"
 #include "adc/adc.h"
+#include "i2c/i2c.h"
 #define GPIOB_IDR (* (volatile uint32_t *) 0x40020410)
 #define FLASH_ACR (* (volatile uint32_t *)0x40023C00)
 
@@ -91,6 +92,7 @@ int main(void) {
     setup_exti0();
 
     adc_init(POTENTIOMETER_PIN);
+    i2c_init();
 
     d.last_reading = (GPIOB_IDR >> 0) & 1;
     d.stable_count = 0;
