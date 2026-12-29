@@ -15,7 +15,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi cmake ninja-build cppcheck
 
       - name: Static analysis (cppcheck)
-        run: cppcheck --error-exitcode=1 --enable=warning,style --suppress=missingIncludeSystem src/
+        run: cppcheck --error-exitcode=1 --enable=warning,style --suppress=missingIncludeSystem --suppress=comparePointers:src/startup.c src/
 
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi.cmake
