@@ -1,6 +1,7 @@
 #include "i2c.h"
 #include "../util/register_utils.h"
 #include "rcc.h"
+#include <stdbool.h>
 #include <stdint.h>
 
 #define GPIOB_MODER (* (volatile uint32_t *) 0x40020400)
@@ -9,6 +10,9 @@
 
 #define I2C1_CR2 (* (volatile uint32_t *) 0x40005404)
 #define I2C1_CCR (* (volatile uint32_t *) 0x4000541C)
+#define I2C1_SR1 (* (volatile uint32_t *) 0x40005414)
+#define I2C1_SR2 (* (volatile uint32_t *) 0x40005418)
+#define I2C1_DR (* (volatile uint32_t *) 0x40005410)
 #define I2C1_TRISE (* (volatile uint32_t *) 0x40005420)
 #define I2C1_CR1 (* (volatile uint32_t *) 0x40005400)
 
@@ -17,10 +21,13 @@
 #define GPIOB_SDA 9
 
 #define PE 0
+#define START 8
+#define STOP 9
 #define I2C1EN 21
 #define I2C_FREQ 0 // [5,0]
 #define I2C_CCR 0 // [11,0]
 #define TRISE 0  // [5,0]
+#define AF 10
 
 static void enable_i2c_clock() {
  change_register_value(&RCC_APB1ENR, 0b01, I2C1EN);
@@ -86,4 +93,56 @@ void i2c_init() {
   set_ccr_speed();
   set_rise_time();
   enable_i2c();
+}
+
+static void send_start() {
+  mask_register(&I2C1_CR1, 0b1, START);
+  change_register_value(&I2C1_CR1, 0b01, START);
+}
+
+static void send_stop() {
+  mask_register(&I2C1_CR1, 0b1, STOP);
+  change_register_value(&I2C1_CR1, 0b01, STOP);
+}
+
+static void send_address(uint8_t address) {
+  I2C1_DR = address << 1;
+}
+
+static void wait_for_start() {
+  while(((I2C1_SR1 >> 0) & 1) != 1) {}
+}
+
+
+static bool wait_for_response() {
+  while (1) {
+    if(((I2C1_SR1 >> 1) & 1) == 1) {
+      return true;
+    }
+    if(((I2C1_SR1 >> AF) & 1) == 1) {
+      return false;
+    }
+  }
+}
+static void clear_addr_flag(void) {
+  (void)I2C1_SR1;
+  (void)I2C1_SR2;
+}
+
+static void clear_af_flag(void) {
+  mask_register(&I2C1_SR1, 1, AF);
+}
+
+bool i2c_ping(uint8_t address) {
+ send_start();
+ wait_for_start();
+ send_address(address);
+ bool response = wait_for_response();
+ if(response){
+   clear_addr_flag();
+ }else {
+   clear_af_flag();
+ }
+ send_stop();
+ return response;
 }

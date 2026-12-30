@@ -24,6 +24,8 @@ static uint32_t since_last = 0;      // ms since relay 1 last toggled
 static uint32_t sample_tick = 0;     // ms since relay 2 last sampled PB0
 static uint32_t pot_tick = 0;
 static uint16_t pot_value = 0; // for potentiometer debug
+static bool oled_found = false;
+
 static struct Debounce d;
 
 void is_flash_acr_ready(void) {
@@ -93,6 +95,7 @@ int main(void) {
 
     adc_init(POTENTIOMETER_PIN);
     i2c_init();
+    oled_found = i2c_ping(0x3C);
 
     d.last_reading = (GPIOB_IDR >> 0) & 1;
     d.stable_count = 0;
