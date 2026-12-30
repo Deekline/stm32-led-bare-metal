@@ -97,6 +97,9 @@ int main(void) {
     i2c_init();
     oled_found = i2c_ping(0x3C);
 
+    uint8_t cmds[] = {0x00, 0x8D, 0x14, 0xAF, 0xA5};
+    i2c_write(0x3C, cmds, sizeof(cmds));
+
     d.last_reading = (GPIOB_IDR >> 0) & 1;
     d.stable_count = 0;
 

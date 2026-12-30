@@ -28,6 +28,8 @@
 #define I2C_CCR 0 // [11,0]
 #define TRISE 0  // [5,0]
 #define AF 10
+#define TxE 7
+#define BTF 2
 
 static void enable_i2c_clock() {
  change_register_value(&RCC_APB1ENR, 0b01, I2C1EN);
@@ -131,6 +133,25 @@ static void clear_addr_flag(void) {
 
 static void clear_af_flag(void) {
   mask_register(&I2C1_SR1, 1, AF);
+}
+
+bool i2c_write(uint8_t address, const uint8_t *bytes, uint32_t count){
+  send_start();
+ wait_for_start();
+ send_address(address);
+ bool response = wait_for_response();
+ if(response){
+   clear_addr_flag();
+   for(uint32_t i = 0; i < count; i++) {
+     while(((I2C1_SR1 >> TxE) & 1) != 1) {}
+     I2C1_DR = bytes[i];
+   }
+   while(((I2C1_SR1 >> BTF) & 1) != 1) {}
+ }else {
+   clear_af_flag();
+ }
+  send_stop();
+  return response;
 }
 
 bool i2c_ping(uint8_t address) {

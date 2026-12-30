@@ -5,5 +5,6 @@
 
 void i2c_init();
 bool i2c_ping(uint8_t address);
+bool i2c_write(uint8_t address, const uint8_t *bytes, uint32_t count);
 
 #endif
